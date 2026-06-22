@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="onyx">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MusicDNA — Taste Compatibility</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+</head>
+<body>
+
+<div class="bg-orbs" aria-hidden="true">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+</div>
+
+<header class="glass-header">
+  <div class="header-inner">
+    <div class="logo" onclick="resetSearch()">
+      <svg width="24" height="24" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <circle cx="14" cy="14" r="13" stroke="#1DB954" stroke-width="1.5"/>
+        <path d="M5 14 Q9 7 14 14 Q19 21 23 14" stroke="#1DB954" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <circle cx="14" cy="14" r="2.5" fill="#1DB954"/>
+      </svg>
+      <span class="logo-text">MusicDNA</span>
+    </div>
+    <div class="header-right">
+      <button class="header-new-btn" id="headerNewBtn" onclick="resetSearch()">
+        <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M11 7H3M6 3L2 7l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        New comparison
+      </button>
+      <button class="theme-toggle" id="themeToggle" aria-label="Switch theme">
+        <svg id="themeIcon" width="16" height="16" viewBox="0 0 18 18" fill="none">
+          <circle cx="9" cy="9" r="4" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M9 1v2M9 15v2M1 9h2M15 9h2M3.22 3.22l1.41 1.41M13.37 13.37l1.41 1.41M3.22 14.78l1.41-1.41M13.37 4.63l1.41-1.41" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<nav class="report-nav" id="reportNav" aria-label="Jump to section">
+  <div class="rnav-inner">
+    <button class="rnav-btn active" data-sec="sec-hero">Overview</button>
+    <button class="rnav-btn" data-sec="sec-scores">Scores</button>
+    <button class="rnav-btn" data-sec="sec-shared">Shared Taste</button>
+    <button class="rnav-btn" data-sec="sec-dna">Music DNA</button>
+    <button class="rnav-btn" data-sec="sec-insights">Insights</button>
+    <button class="rnav-btn" data-sec="sec-discover">Discover</button>
+  </div>
+</nav>
+
+<div class="page-shell">
+
+  <section class="search-section" id="searchSection">
+    <div class="search-hero">
+      <div class="eyebrow">Last.fm compatibility</div>
+      <h1 class="search-headline">What does your music<br>say about you — together?</h1>
+      <p class="search-sub">Enter two Last.fm usernames. We decode your sonic DNA and produce a full compatibility intelligence report.</p>
+      <div class="search-card">
+        <div class="search-inputs">
+          <div class="input-wrap">
+            <label class="input-label" for="userA">First listener</label>
+            <input class="glass-input" type="text" id="userA" placeholder="username" autocomplete="off" spellcheck="false">
+          </div>
+          <span class="vs-pill">vs</span>
+          <div class="input-wrap">
+            <label class="input-label" for="userB">Second listener</label>
+            <input class="glass-input" type="text" id="userB" placeholder="username" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+        <button class="cta-btn" id="analyzeBtn" onclick="startAnalysis()">
+          <span>Generate Report</span>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <p class="error-msg" id="errorMsg" style="display:none"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="loading-section" id="loadingSection" style="display:none" aria-live="polite">
+    <div class="loading-stage">
+      <div>
+        <svg class="helix-svg" viewBox="0 0 80 200" fill="none">
+          <path class="helix-strand strand-left" d="M20 0 C60 25 20 50 60 75 C20 100 60 125 20 150 C60 175 20 200 60 200" stroke="#1DB954" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          <path class="helix-strand strand-right" d="M60 0 C20 25 60 50 20 75 C60 100 20 125 60 150 C20 175 60 200 20 200" stroke="rgba(29,185,84,0.3)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          <line class="helix-rung rung-1" x1="20" y1="0"   x2="60" y2="0"   stroke="#1DB954" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
+          <line class="helix-rung rung-2" x1="37" y1="37"  x2="43" y2="37"  stroke="#1DB954" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
+          <line class="helix-rung rung-3" x1="20" y1="75"  x2="60" y2="75"  stroke="#1DB954" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
+          <line class="helix-rung rung-4" x1="37" y1="112" x2="43" y2="112" stroke="#1DB954" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
+          <line class="helix-rung rung-5" x1="20" y1="150" x2="60" y2="150" stroke="#1DB954" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
+          <line class="helix-rung rung-6" x1="37" y1="187" x2="43" y2="187" stroke="#1DB954" stroke-width="1.5" stroke-linecap="round" opacity=".5"/>
+        </svg>
+      </div>
+      <div class="loading-text">
+        <p class="loading-title">Reading your musical genome</p>
+        <div class="step-list">
+          <div class="load-step" id="step1"><span class="step-dot"></span><span class="step-label">Fetching listening histories</span></div>
+          <div class="load-step" id="step2"><span class="step-dot"></span><span class="step-label">Pulling genre fingerprints</span></div>
+          <div class="load-step" id="step3"><span class="step-dot"></span><span class="step-label">Running analysis engine</span></div>
+          <div class="load-step" id="step4"><span class="step-dot"></span><span class="step-label">Building your report</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="results-section" id="resultsSection" style="display:none">
+    <div style="padding-top:1.25rem">
+      <div class="chapter-header" style="margin-bottom:1rem">
+        <span class="chapter-title">Compare Reports</span>
+        <span class="chapter-rule"></span>
+        <span class="chapter-sub">A full compatibility view for any two listeners</span>
+      </div>
+
+      <div id="sec-hero" style="padding-top:.25rem">
+        <div class="hero-wrap">
+          <div class="hero-bg-mosaic" id="heroBgMosaic"></div>
+          <div class="hero-bg-overlay"></div>
+          <div class="hero-content">
+            <div class="hero-user" id="heroUserA">
+              <div class="hero-avatar-wrap">
+                <div class="hero-avatar" id="avatarA"></div>
+              </div>
+              <div>
+                <div class="hero-name" id="heroNameA"></div>
+                <div class="hero-scrobbles" id="heroScrobblesA"></div>
+                <div class="hero-top-artist" id="heroTopA"></div>
+              </div>
+            </div>
+
+            <div class="hero-center">
+              <div class="compat-ring-wrap">
+                <div class="ring-pulse-ring" id="ringPulse"></div>
+                <svg class="compat-svg" viewBox="0 0 160 160">
+                  <defs>
+                    <filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                  </defs>
+                  <circle class="ring-bg-track" cx="80" cy="80" r="68"/>
+                  <circle class="ring-arc" id="ringArc" cx="80" cy="80" r="68"
+                    stroke-dasharray="427" stroke-dashoffset="427"
+                    transform="rotate(-90 80 80)" filter="url(#glow)"/>
+                  <text class="ring-pct" id="ringPct" x="80" y="75" text-anchor="middle" dominant-baseline="auto">—</text>
+                  <text class="ring-label" x="80" y="96" text-anchor="middle">compatible</text>
+                </svg>
+              </div>
+              <div class="compat-label" id="compatLabel"></div>
+              <div class="hero-stats">
+                <div class="hero-stat-cell">
+                  <div class="hero-stat-num" id="statSharedArtists">—</div>
+                  <div class="hero-stat-lbl">Shared artists</div>
+                </div>
+                <div class="hero-stat-cell">
+                  <div class="hero-stat-num" id="statSharedGenres">—</div>
+                  <div class="hero-stat-lbl">Shared genres</div>
+                </div>
+                <div class="hero-stat-cell">
+                  <div class="hero-stat-num" id="statSharedTracks">—</div>
+                  <div class="hero-stat-lbl">Shared tracks</div>
+                </div>
+              </div>
+              <div class="hero-strongest" id="heroStrongest"></div>
+            </div>
+
+            <div class="hero-user hero-user-b" id="heroUserB">
+              <div class="hero-avatar-wrap">
+                <div class="hero-avatar" id="avatarB"></div>
+              </div>
+              <div>
+                <div class="hero-name" id="heroNameB"></div>
+                <div class="hero-scrobbles" id="heroScrobblesB"></div>
+                <div class="hero-top-artist" id="heroTopB"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chapter" id="sec-scores">
+      <div class="chapter-header">
+        <span class="chapter-title">Scores</span>
+        <span class="chapter-rule"></span>
+        <span class="chapter-sub">Weighted dimensions of taste overlap</span>
+      </div>
+      <div class="score-cards-grid" id="scoreCardsGrid"></div>
+    </div>
+
+    <div class="chapter" id="sec-shared">
+      <div class="chapter-header">
+        <span class="chapter-title">Shared taste</span>
+        <span class="chapter-rule"></span>
+        <span class="chapter-sub">Artists · tracks · genres you both love</span>
+      </div>
+
+      <div class="sec-label">Shared artists</div>
+      <div class="artist-grid" id="sharedArtistGrid"></div>
+
+      <div class="g2" style="margin-top:1.5rem">
+        <div class="card">
+          <div class="card-title">Shared tracks</div>
+          <div class="card-sub">Songs that appear in both libraries</div>
+          <div class="track-list" id="sharedTrackList"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Genre overlap</div>
+          <div class="card-sub">Tags both listeners share</div>
+          <div class="genre-cloud" id="sharedGenreCloud"></div>
+          <div style="margin-top:1.25rem">
+            <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.10em;color:var(--text-3);margin-bottom:.65rem">Only in one library</div>
+            <div class="genre-cloud" id="uniqueGenreCloud"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="venn-wrap" style="margin-top:1.25rem">
+        <div class="sec-label">Taste map</div>
+        <div class="venn-grid">
+          <div class="venn-col">
+            <div class="venn-head" id="vennHeadA"></div>
+            <div class="venn-items" id="vennOnlyA"></div>
+          </div>
+          <div class="venn-col venn-center">
+            <div class="venn-head">Both</div>
+            <div class="venn-items" id="vennBoth"></div>
+          </div>
+          <div class="venn-col venn-col-r">
+            <div class="venn-head" id="vennHeadB"></div>
+            <div class="venn-items" id="vennOnlyB"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chapter" id="sec-dna">
+      <div class="chapter-header">
+        <span class="chapter-title">Music DNA</span>
+        <span class="chapter-rule"></span>
+        <span class="chapter-sub">Listener profiles · behavioral fingerprints</span>
+      </div>
+
+      <div class="dna-grid">
+        <div class="dna-card" id="dnaCardA"></div>
+        <div class="dna-card" id="dnaCardB"></div>
+      </div>
+
+      <div class="g2" style="margin-top:1.5rem">
+        <div class="card">
+          <div class="card-title" id="scheduleTitleA"></div>
+          <div class="card-sub">Peak listening hours</div>
+          <div class="chart-frame"><canvas id="scheduleA"></canvas></div>
+          <div id="scheduleMetaA" class="schedule-meta"></div>
+        </div>
+        <div class="card">
+          <div class="card-title" id="scheduleTitleB"></div>
+          <div class="card-sub">Peak listening hours</div>
+          <div class="chart-frame"><canvas id="scheduleB"></canvas></div>
+          <div id="scheduleMetaB" class="schedule-meta"></div>
+        </div>
+      </div>
+
+      <div class="g2" style="margin-top:1.5rem">
+        <div class="card">
+          <div class="card-title" id="topArtistTitleA"></div>
+          <div class="card-sub">Top artists by playcount</div>
+          <div class="track-list" id="topArtistListA"></div>
+        </div>
+        <div class="card">
+          <div class="card-title" id="topArtistTitleB"></div>
+          <div class="card-sub">Top artists by playcount</div>
+          <div class="track-list" id="topArtistListB"></div>
+        </div>
+      </div>
+
+      <div class="g2" style="margin-top:1.5rem">
+        <div class="card">
+          <div class="card-title" id="topTrackTitleA"></div>
+          <div class="card-sub">Top tracks by playcount</div>
+          <div class="track-list" id="topTrackListA"></div>
+        </div>
+        <div class="card">
+          <div class="card-title" id="topTrackTitleB"></div>
+          <div class="card-sub">Top tracks by playcount</div>
+          <div class="track-list" id="topTrackListB"></div>
+        </div>
+      </div>
+
+      <div class="g2" style="margin-top:1.5rem">
+        <div class="card">
+          <div class="card-title" id="topAlbumTitleA"></div>
+          <div class="card-sub">Top albums by playcount</div>
+          <div class="track-list" id="topAlbumListA"></div>
+        </div>
+        <div class="card">
+          <div class="card-title" id="topAlbumTitleB"></div>
+          <div class="card-sub">Top albums by playcount</div>
+          <div class="track-list" id="topAlbumListB"></div>
+        </div>
+      </div>
+
+      <div class="g2" style="margin-top:1.5rem">
+        <div class="card">
+          <div class="card-title" id="genreTitleA"></div>
+          <div class="card-sub">Top tag fingerprints</div>
+          <div class="genre-cloud" id="genreCloudA"></div>
+        </div>
+        <div class="card">
+          <div class="card-title" id="genreTitleB"></div>
+          <div class="card-sub">Top tag fingerprints</div>
+          <div class="genre-cloud" id="genreCloudB"></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:1.5rem">
+        <div class="card-title">Shared albums</div>
+        <div class="card-sub">Albums that appear in both libraries</div>
+        <div class="genre-cloud" id="sharedAlbumCloud"></div>
+      </div>
+    </div>
+
+    <div class="chapter" id="sec-insights">
+      <div class="chapter-header">
+        <span class="chapter-title">Insights</span>
+        <span class="chapter-rule"></span>
+        <span class="chapter-sub">Plain-English interpretation of the match</span>
+      </div>
+      <div class="card">
+        <div class="insight-list" id="insightList"></div>
+      </div>
+    </div>
+
+    <div class="chapter" id="sec-discover">
+      <div class="chapter-header">
+        <span class="chapter-title">Discover</span>
+        <span class="chapter-rule"></span>
+        <span class="chapter-sub">What each listener should explore next</span>
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="discover-head">
+            <div class="discover-avatar" id="discAvatarA"></div>
+            <div>
+              <div class="card-title" id="discTitleA"></div>
+              <div class="card-sub" id="discSubA"></div>
+            </div>
+          </div>
+          <div class="discovery-items" id="discItemsA"></div>
+        </div>
+
+        <div class="card">
+          <div class="discover-head">
+            <div class="discover-avatar" id="discAvatarB"></div>
+            <div>
+              <div class="card-title" id="discTitleB"></div>
+              <div class="card-sub" id="discSubB"></div>
+            </div>
+          </div>
+          <div class="discovery-items" id="discItemsB"></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="height:2rem"></div>
+  </section>
+
+</div>
+
+<script src="/static/js/main.js"></script>
+</body>
+</html>
